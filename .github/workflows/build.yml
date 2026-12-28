@@ -21,52 +21,36 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
-      - name: Generate Flutter scaffolding
+      - name: Generate scaffolding
         run: |
           flutter create --org com.ua --project-name chatapp7a67187378 temp_project
           cp -r temp_project/android .
           cp temp_project/.gitignore . || true
           rm -rf temp_project
-          mkdir -p android/app
           git checkout -- android/app/google-services.json 2>/dev/null || true
 
-      - name: Force Gradle 8.7 + Kotlin 2.0.10 + AGP 8.5.0
+      - name: Fix Gradle versions
         run: |
           sed -i 's|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
 
           printf '%s\n' \
-          'allprojects {' \
-          '    repositories {' \
-          '        google()' \
-          '        mavenCentral()' \
-          '    }' \
-          '}' \
+          'allprojects { repositories { google(); mavenCentral() } }' \
           'rootProject.buildDir = "../build"' \
-          'subprojects {' \
-          '    project.buildDir = "${rootProject.buildDir}/${project.name}"' \
-          '}' \
-          'subprojects {' \
-          '    project.evaluationDependsOn(":app")' \
-          '}' \
-          'tasks.register("clean", Delete) {' \
-          '    delete rootProject.buildDir' \
-          '}' > android/build.gradle
+          'subprojects { project.buildDir = "${rootProject.buildDir}/${project.name}" }' \
+          'subprojects { project.evaluationDependsOn(":app") }' \
+          'tasks.register("clean", Delete) { delete rootProject.buildDir }' > android/build.gradle
 
           printf '%s\n' \
           'pluginManagement {' \
           '    def flutterSdkPath = {' \
           '        def properties = new Properties()' \
           '        file("local.properties").withInputStream { properties.load(it) }' \
-          '        def flutterSdkPath = properties.getProperty("flutter.sdk")' \
-          '        assert flutterSdkPath != null' \
-          '        return flutterSdkPath' \
+          '        def p = properties.getProperty("flutter.sdk")' \
+          '        assert p != null' \
+          '        return p' \
           '    }()' \
           '    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")' \
-          '    repositories {' \
-          '        google()' \
-          '        mavenCentral()' \
-          '        gradlePluginPortal()' \
-          '    }' \
+          '    repositories { google(); mavenCentral(); gradlePluginPortal() }' \
           '}' \
           'plugins {' \
           '    id "dev.flutter.flutter-plugin-loader" version "1.0.0"' \
@@ -76,21 +60,15 @@ jobs:
           '}' \
           'include ":app"' > android/settings.gradle
 
-      - name: Clean minSdk and set to 23
+      - name: Fix minSdk and google-services
         run: |
-          # احذف أي سطر فيه minSdk
           sed -i '/minSdk/d' android/app/build.gradle
-          # أضف minSdk 23 بعد defaultConfig {
           sed -i '/defaultConfig {/a \        minSdkVersion 23' android/app/build.gradle
-
-      - name: Add google-services plugin
-        run: |
-          sed -i '1s/^/apply plugin: "com.google.gms.google-services"\n/' android/app/build.gradle
+          sed -i '/^plugins {/,/^}/ s|^}$|}\napply plugin: "com.google.gms.google-services"|' android/app/build.gradle
 
       - name: Add INTERNET permission
         run: |
-          MANIFEST=android/app/src/main/AndroidManifest.xml
-          sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET"/>|' $MANIFEST
+          sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET"/>|' android/app/src/main/AndroidManifest.xml
 
       - run: flutter pub get
       - run: flutter build apk --release
