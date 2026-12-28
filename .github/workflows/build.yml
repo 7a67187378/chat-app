@@ -75,33 +75,17 @@ jobs:
           '}' \
           'include ":app"' > android/settings.gradle
 
-      - name: Update app/build.gradle
+      - name: Update app build.gradle SDK levels
         run: |
-          python3 - << 'PYEOF'
-import re
-path = 'android/app/build.gradle'
-with open(path, 'r') as f:
-    content = f.read()
+          # رفع minSdk / compileSdk / targetSdk
+          sed -i 's|minSdkVersion [0-9]*|minSdkVersion 23|' android/app/build.gradle
+          sed -i 's|minSdk [0-9]*|minSdk 23|' android/app/build.gradle
+          sed -i 's|targetSdkVersion [0-9]*|targetSdkVersion 34|' android/app/build.gradle
+          sed -i 's|targetSdk [0-9]*|targetSdk 34|' android/app/build.gradle
+          sed -i 's|compileSdkVersion [0-9]*|compileSdkVersion 34|' android/app/build.gradle
+          sed -i 's|compileSdk [0-9]*|compileSdk 34|' android/app/build.gradle
 
-plugins_block = '''plugins {
-    id "com.android.application"
-    id "kotlin-android"
-    id "dev.flutter.flutter-gradle-plugin"
-}'''
-content = re.sub(r'plugins\s*\{[^}]*\}', plugins_block, content, count=1)
-content = re.sub(r'compileSdk\s*=?\s*\d+', 'compileSdk 34', content)
-content = re.sub(r'minSdk\s*=?\s*\d+', 'minSdk 23', content)
-content = re.sub(r'targetSdk\s*=?\s*\d+', 'targetSdk 34', content)
-content = re.sub(r'minSdkVersion\s+\S+', 'minSdkVersion 23', content)
-content = re.sub(r'targetSdkVersion\s+\S+', 'targetSdkVersion 34', content)
-content = re.sub(r'compileSdkVersion\s+\S+', 'compileSdkVersion 34', content)
-
-with open(path, 'w') as f:
-    f.write(content)
-print('Updated app/build.gradle')
-PYEOF
-
-      - name: Add permissions
+      - name: Add INTERNET permission
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
           sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET"/>|' $MANIFEST
