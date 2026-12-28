@@ -71,19 +71,22 @@ jobs:
           'plugins {' \
           '    id "dev.flutter.flutter-plugin-loader" version "1.0.0"' \
           '    id "com.android.application" version "8.5.0" apply false' \
+          '    id "com.google.gms.google-services" version "4.4.2" apply false' \
           '    id "org.jetbrains.kotlin.android" version "2.0.10" apply false' \
           '}' \
           'include ":app"' > android/settings.gradle
 
-      - name: Update app build.gradle SDK levels
+      - name: Update app build.gradle
         run: |
-          # رفع minSdk / compileSdk / targetSdk
           sed -i 's|minSdkVersion [0-9]*|minSdkVersion 23|' android/app/build.gradle
           sed -i 's|minSdk [0-9]*|minSdk 23|' android/app/build.gradle
           sed -i 's|targetSdkVersion [0-9]*|targetSdkVersion 34|' android/app/build.gradle
           sed -i 's|targetSdk [0-9]*|targetSdk 34|' android/app/build.gradle
           sed -i 's|compileSdkVersion [0-9]*|compileSdkVersion 34|' android/app/build.gradle
           sed -i 's|compileSdk [0-9]*|compileSdk 34|' android/app/build.gradle
+
+          # أضف google-services plugin في app/build.gradle
+          sed -i '1s/^/apply plugin: "com.google.gms.google-services"\n/' android/app/build.gradle
 
       - name: Add INTERNET permission
         run: |
