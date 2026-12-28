@@ -7,7 +7,7 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:324472437478:android:1affa01ce5068740345927",
+        "mobilesdk_app_id": "1:324472437478:android:1affa01cc5068740345927",
         "android_client_info": {
           "package_name": "com.ua.chatapp7a67187378"
         }
@@ -15,7 +15,32 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAf7Hl6vmFfUzx7n3Tg_P1WoPu4po1zrTQ"
+          "current_key": "AIzaSyAf7H16vmFRUzx7n3Tg_PlWoPu4polZrTQ"
+        },
+        {
+          "current_key": "AIzaSyAXKX5FWMPnAP5FgmKwTuIJDQ5unqBllhA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324472437478:android:dcc59d039400fdce345927",
+        "android_client_info": {
+          "package_name": "com.ua.chatapp7a67187378l"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAf7H16vmFRUzx7n3Tg_PlWoPu4polZrTQ"
+        },
+        {
+          "current_key": "AIzaSyAXKX5FWMPnAP5FgmKwTuIJDQ5unqBllhA"
         }
       ],
       "services": {
