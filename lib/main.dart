@@ -1,10 +1,7 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 void main() async {
@@ -84,7 +81,6 @@ class _LoginPageState extends State<LoginPage> {
               .set({
             'name': _name.text.trim(),
             'email': _email.text.trim(),
-            'photo': '',
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
@@ -302,7 +298,6 @@ class _ChatPageState extends State<ChatPage> {
           .add({
         'from': FirebaseAuth.instance.currentUser!.uid,
         'text': text,
-        'type': 'text',
         'time': FieldValue.serverTimestamp(),
       });
       _msg.clear();
@@ -313,33 +308,6 @@ class _ChatPageState extends State<ChatPage> {
           curve: Curves.easeOut,
         );
       }
-    } finally {
-      setState(() => _sending = false);
-    }
-  }
-
-  Future<void> _sendImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked == null) return;
-    setState(() => _sending = true);
-    try {
-      final file = File(picked.path);
-      final ref = FirebaseStorage.instance.ref(
-          'chats/$_chatId/${DateTime.now().millisecondsSinceEpoch}.jpg');
-      await ref.putFile(file);
-      final url = await ref.getDownloadURL();
-      await FirebaseFirestore.instance
-          .collection('chats')
-          .doc(_chatId)
-          .collection('messages')
-          .add({
-        'from': FirebaseAuth.instance.currentUser!.uid,
-        'text': '',
-        'type': 'image',
-        'url': url,
-        'time': FieldValue.serverTimestamp(),
-      });
     } finally {
       setState(() => _sending = false);
     }
@@ -402,22 +370,10 @@ class _ChatPageState extends State<ChatPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            if (m['type'] == 'image')
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  m['url'] ?? '',
-                                  width: 200,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      const Icon(Icons.broken_image),
-                                ),
-                              )
-                            else
-                              Text(m['text'] ?? '',
-                                  style: TextStyle(
-                                      color: isMe ? Colors.black : Colors.white,
-                                      fontSize: 16)),
+                            Text(m['text'] ?? '',
+                                style: TextStyle(
+                                    color: isMe ? Colors.black : Colors.white,
+                                    fontSize: 16)),
                             if (timeStr.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
@@ -442,10 +398,6 @@ class _ChatPageState extends State<ChatPage> {
             color: const Color(0xFF0A1128),
             child: Row(
               children: [
-                IconButton(
-                  icon: const Icon(Icons.image, color: Colors.cyanAccent),
-                  onPressed: _sending ? null : _sendImage,
-                ),
                 Expanded(
                   child: TextField(
                     controller: _msg,
