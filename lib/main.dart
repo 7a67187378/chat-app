@@ -23,7 +23,7 @@ Future<void> main() async {
     storageBucket: 'chat-app-6403e.firebasestorage.app',
   ));
   runApp(MaterialApp(
-    title: '7sn',
+    title: 'نبض',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(brightness: Brightness.dark, colorSchemeSeed: const Color(0xffff3d71)),
     builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
@@ -87,7 +87,7 @@ class _Login extends State<Login> {
   Widget build(BuildContext c) => Scaffold(
           body: Center(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
-          const Text('7sn', textAlign: TextAlign.center, style: TextStyle(fontSize: 42)),
+          const Text('نبض 💓', textAlign: TextAlign.center, style: TextStyle(fontSize: 42)),
           field(mail, 'الإيميل'),
           field(pass, 'كلمة السر', hide: true),
           FilledButton(onPressed: () => go(false), child: const Text('دخول')),
